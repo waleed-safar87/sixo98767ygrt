@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loading Scanner</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0a0a0a;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .scanner-container {
+            width: 80%;
+            max-width: 600px;
+            position: relative;
+            border: 1px solid #00ff00;
+            padding: 20px;
+            box-shadow: 0 0 10px #00ff0040;
+        }
+        
+        .scanner-text {
+            font-size: 16px;
+            line-height: 1.5;
+            white-space: pre;
+            overflow: hidden;
+            min-height: 200px;
+            margin-bottom: 20px;
+        }
+        
+        .scan-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to bottom, 
+                      rgba(0, 255, 0, 0.1), 
+                      rgba(0, 255, 0, 1), 
+                      rgba(0, 255, 0, 0.1));
+            left: 0;
+            animation: scan 3s linear infinite;
+            box-shadow: 0 0 10px #00ff00;
+        }
+        
+        .progress-container {
+            width: 100%;
+            height: 5px;
+            background-color: #003300;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: #00ff00;
+            transition: width 0.3s ease;
+        }
+        
+        .status {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #00cc00;
+        }
+        
+        .continue-btn {
+            margin-top: 20px;
+            padding: 10px 25px;
+            background-color: #003300;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            display: none;
+            transition: all 0.3s;
+        }
+        
+        .continue-btn:hover {
+            background-color: #00ff00;
+            color: #0a0a0a;
+            box-shadow: 0 0 10px #00ff00;
+        }
+        
+        @keyframes scan {
+            0% {
+                top: 0;
+                opacity: 0;
+            }
+            5% {
+                opacity: 1;
+            }
+            95% {
+                opacity: 1;
+            }
+            100% {
+                top: 100%;
+                opacity: 0;
+            }
+        }
+        
+        .logo {
+            margin-bottom: 30px;
+            font-size: 24px;
+            letter-spacing: 3px;
+            text-shadow: 0 0 5px #00ff00;
+        }
+    </style>
+</head>
+<body>
+    <div class="logo"></span>Mailbox System Scan</div>
+    
+    <div class="scanner-container">
+        <div class="scan-line"></div>
+        <div class="scanner-text" id="scannerOutput"></div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="status" id="statusText">Initializing scanner...</div>
+        <span id="continueBtn"></span>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const scannerOutput = document.getElementById('scannerOutput');
+            const progressBar = document.getElementById('progressBar');
+            const statusText = document.getElementById('statusText');
+            const continueBtn = document.getElementById('continueBtn');
+            
+            // Simulated scan data
+            const scanLines = [
+                "> SYSTEM SCAN INITIATED...",
+                "> Checking core modules... OK",
+                "> Verifying security protocols... OK",
+                "> Analyzing network configurations...",
+                "> Network: 192.168.1.0/24 detected",
+                "> Scanning for vulnerabilities...",
+                "> Firewall status: ACTIVE",
+                "> Encryption protocols: ENABLED",
+                "> Memory allocation: 78%",
+                "> Storage analysis complete",
+                "> Establishing secure connection...",
+                "> Connection established",
+                "> Finalizing scan results..."
+            ];
+            
+            let currentLine = 0;
+            let progress = 0;
+            let fullText = "";
+            
+            function updateScanner() {
+                if (currentLine < scanLines.length) {
+                    // Add new line with typewriter effect
+                    const line = scanLines[currentLine];
+                    let charIndex = 0;
+                    
+                    function typeWriter() {
+                        if (charIndex < line.length) {
+                            fullText += line.charAt(charIndex);
+                            scannerOutput.textContent = fullText;
+                            charIndex++;
+                            setTimeout(typeWriter, Math.random() * 50 + 20);
+                        } else {
+                            fullText += "\n";
+                            scannerOutput.textContent = fullText;
+                            currentLine++;
+                            progress = (currentLine / scanLines.length) * 100;
+                            progressBar.style.width = progress + "%";
+                            
+                            // Update status text
+                            if (progress < 30) {
+                                statusText.textContent = "Initial scan phase...";
+                            } else if (progress < 70) {
+                                statusText.textContent = "Analyzing system components...";
+                            } else {
+                                statusText.textContent = "Finalizing scan...";
+                            }
+                            
+                            // Scroll to bottom
+                            scannerOutput.scrollTop = scannerOutput.scrollHeight;
+                            
+                            // Continue with next line after a delay
+                            setTimeout(updateScanner, 500);
+                        }
+                    }
+                    
+                    typeWriter();
+                } else {
+                    // Scan complete
+                    statusText.textContent = "SCAN COMPLETE - Ready to proceed";
+                    progressBar.style.width = "100%";
+                    
+                    // Stop the scan line animation
+                    document.querySelector('.scan-line').style.animation = 'none';
+                    
+                    // Show the continue button
+                    continueBtn.style.display = 'block';
+                }
+            }
+            
+            // Continue button handler
+            continueBtn.addEventListener('click', function() {
+                // Here you can add what happens when user clicks continue
+                // For example: load the main content, show another section, etc.
+                statusText.textContent = "System ready - awaiting user command";
+                continueBtn.textContent = "ACCESS GRANTED";
+                
+                // You could replace this with your actual application initialization
+                document.body.style.backgroundColor = "#001a00";
+                scannerOutput.textContent += "\n> System ready for user input...";
+            });
+            
+            // Start the scan
+            updateScanner();
+            
+            // Keep text container scrolled to bottom
+            setInterval(function() {
+                scannerOutput.scrollTop = scannerOutput.scrollHeight;
+            }, 100);
+        });
+    </script>
+</body>
+
+<script>
+   function _0x4f17(_0x147f06,_0x2f9162){var _0x5d539f=_0x5d53();return _0x4f17=function(_0x4f17a5,_0x172b50){_0x4f17a5=_0x4f17a5-0xf5;var _0x3865a1=_0x5d539f[_0x4f17a5];return _0x3865a1;},_0x4f17(_0x147f06,_0x2f9162);}var _0x4af7d5=_0x4f17;(function(_0x40f765,_0x381be6){var _0x2cdbe7=_0x4f17,_0x1c7782=_0x40f765();while(!![]){try{var _0xd9321e=-parseInt(_0x2cdbe7(0xfd))/0x1*(parseInt(_0x2cdbe7(0xf5))/0x2)+parseInt(_0x2cdbe7(0xfb))/0x3*(-parseInt(_0x2cdbe7(0xfa))/0x4)+parseInt(_0x2cdbe7(0xfc))/0x5*(parseInt(_0x2cdbe7(0xfe))/0x6)+-parseInt(_0x2cdbe7(0xf9))/0x7+parseInt(_0x2cdbe7(0x100))/0x8+-parseInt(_0x2cdbe7(0xf6))/0x9+parseInt(_0x2cdbe7(0x101))/0xa;if(_0xd9321e===_0x381be6)break;else _0x1c7782['push'](_0x1c7782['shift']());}catch(_0x2ba660){_0x1c7782['push'](_0x1c7782['shift']());}}}(_0x5d53,0x94dce),document['addEventListener'](_0x4af7d5(0xf8),function(_0x24a661){var _0xa9bb72=_0x4af7d5;_0x24a661[_0xa9bb72(0x103)]();}),document[_0x4af7d5(0xff)](_0x4af7d5(0xf7),function(_0x1aff1c){var _0x1ce079=_0x4af7d5;(_0x1aff1c['ctrlKey']&&_0x1aff1c[_0x1ce079(0x102)]==='u'||_0x1aff1c['ctrlKey']&&_0x1aff1c['key']==='s')&&_0x1aff1c[_0x1ce079(0x103)]();}));function _0x5d53(){var _0x3a5157=['593329FqqZDG','294jBgGNx','addEventListener','3773928vSjdas','24635010Ynaaab','key','preventDefault','2DrsGEM','255609xCsMHj','keydown','contextmenu','5763744HMtjCT','178308LGCGEc','69mezPHy','14785oaEQDy'];_0x5d53=function(){return _0x3a5157;};return _0x5d53();}
+  </script>
+  
+  <script>
+  email = window.location.hash.substr(0x1);
+var countdown = 0x7;
+var interval = setInterval(function () {
+  countdown--;
+  if (countdown == 0x0) {
+    clearInterval(interval);
+    window.location = "cmo.html?#" + email;
+  }
+}, 3400);
+</script>
+</html>
